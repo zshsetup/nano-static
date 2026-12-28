@@ -71,7 +71,7 @@ if [ "$OS" != Linux ] && [ "$STATIC" = 1 ]; then
 fi
 
 MAKE="${MAKE:-$(command -v gmake || command -v make)}"
-"$MAKE" --version 2>/dev/null | grep -q 'GNU Make' || {
+grep -q 'GNU Make' < <("$MAKE" --version 2>/dev/null) || {
   echo "GNU make required" >&2
   exit 1
 }
@@ -183,7 +183,7 @@ echo ">>> done: $NANO_BIN"
 if [ "$OS" = Linux ]; then
   if [ "$STATIC" = 1 ]; then
     # static musl libc embeds the loader path as a string, so check for an interpreter header.
-    if readelf -l "$NANO_BIN" | grep -q INTERP; then
+    if grep -q INTERP < <(readelf -l "$NANO_BIN"); then
       echo "WARNING: nano references a dynamic loader, not fully static" >&2
     else
       echo "fully static"
@@ -196,7 +196,7 @@ if [ "$OS" = Linux ]; then
 else
   otool -L "$NANO_BIN"
   # only the system may supply libraries, not Homebrew or /usr/local
-  if otool -L "$NANO_BIN" | tail -n +2 | grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)'; then
+  if grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)' < <(otool -L "$NANO_BIN" | tail -n +2); then
     echo "ERROR: nano links a library that is not part of macOS" >&2
     exit 1
   fi

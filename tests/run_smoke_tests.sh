@@ -35,7 +35,7 @@ fail() {
 }
 
 version="$("$NANO" --version | head -n 1)"
-echo "$version" | grep -q '^ GNU nano, version ' || fail "nano --version: $version"
+grep -q '^ GNU nano, version ' <<<"$version" || fail "nano --version: $version"
 pass "$version"
 
 # edits a file (with python3 at hand) in a pseudo terminal with no terminfo database reachable, so
